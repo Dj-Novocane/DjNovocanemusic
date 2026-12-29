@@ -1,0 +1,127 @@
+{
+  "site": {
+    "artistName": "DJ Novocane",
+    "tagline": "Music, love, and good vibes. Welcome to the Nest.",
+    "metaDescription": "DJ Novocane — DJ, music creator, and TikTok Live host. Music links, the Nest community, merch, fan club, and custom songs.",
+    "heroImage": "",
+    "aboutTeaserImage": "",
+    "shareImage": "",
+    "contactEmail": "hello@example.com",
+    "colors": {
+      "primary": "#ff2bd6",
+      "accent": "#22e6ff",
+      "background": "#0b0814"
+    }
+  },
+  "socials": [
+    { "label": "TikTok", "url": "https://www.tiktok.com/@yourhandle", "icon": "tiktok" },
+    { "label": "Instagram", "url": "https://www.instagram.com/yourhandle", "icon": "instagram" },
+    { "label": "Spotify", "url": "https://open.spotify.com/artist/yourid", "icon": "spotify" },
+    { "label": "Apple Music", "url": "https://music.apple.com/us/artist/yourid", "icon": "applemusic" },
+    { "label": "YouTube", "url": "https://www.youtube.com/@yourhandle", "icon": "youtube" },
+    { "label": "Venmo", "url": "https://venmo.com/u/yourhandle", "icon": "venmo" }
+  ],
+  "links": [
+    { "label": "Follow me on TikTok", "url": "https://www.tiktok.com/@yourhandle", "icon": "tiktok", "highlight": true },
+    { "label": "Instagram", "url": "https://www.instagram.com/yourhandle", "icon": "instagram", "highlight": false },
+    { "label": "Listen on Spotify", "url": "https://open.spotify.com/artist/yourid", "icon": "spotify", "highlight": false },
+    { "label": "Listen on Apple Music", "url": "https://music.apple.com/us/artist/yourid", "icon": "applemusic", "highlight": false },
+    { "label": "YouTube", "url": "https://www.youtube.com/@yourhandle", "icon": "youtube", "highlight": false },
+    { "label": "Get a Custom Song", "url": "#custom-song", "icon": "music", "highlight": true },
+    { "label": "Shop Merch", "url": "#merch", "icon": "shop", "highlight": false },
+    { "label": "Fan Club Wall", "url": "#fanclub", "icon": "star", "highlight": false },
+    { "label": "Kindness Matters", "url": "#kindness", "icon": "heart", "highlight": false },
+    { "label": "Support me on Venmo", "url": "https://venmo.com/u/yourhandle", "icon": "venmo", "highlight": false }
+  ],
+  "home": {
+    "heroKicker": "DJ • Music Creator • TikTok Live",
+    "ctaLabel": "Join the Nest",
+    "ctaUrl": "#nest",
+    "spotifyEmbed": "",
+    "teasers": [
+      { "title": "The Nest", "text": "My TikTok Live family. Games, music, and the best people on the internet.", "link": "#nest" },
+      { "title": "Custom Songs", "text": "Tell me the story and I'll turn it into a song made just for you.", "link": "#custom-song" },
+      { "title": "Fan Club", "text": "Share your pic and join the Fan Wall.", "link": "#fanclub" },
+      { "title": "Kindness Matters", "text": "Small acts. Big ripples. Be kind out there.", "link": "#kindness" },
+      { "title": "Merch", "text": "Rep the Nest with official DJ Novocane gear.", "link": "#merch" },
+      { "title": "Pitch a Song Idea", "text": "Got an idea for my next track? Send it my way.", "link": "#song-ideas" }
+    ]
+  },
+  "about": {
+    "title": "About Me",
+    "body": "Hey, I'm DJ Novocane.\n\nReplace this with your story: where you're from, how you got into music, what drives you, and what people can expect when they join you live.\n\nYou can edit all of this from the admin page.",
+    "photos": []
+  },
+  "nest": {
+    "title": "The Nest",
+    "intro": "The Nest is my TikTok Live community, a place to hang out, play games, hear new music, and lift each other up. Everyone is welcome here.",
+    "whatWeDo": [
+      { "title": "Live Games", "text": "Nest or No Nest, the Gift Wheel, trivia, and more, played live with guests." },
+      { "title": "Music", "text": "DJ sets, sneak peeks of new songs, and requests." },
+      { "title": "Community", "text": "Shoutouts, good conversation, and kindness first, always." }
+    ],
+    "schedule": [
+      { "day": "Monday", "time": "7:00 PM MT", "note": "Live games" },
+      { "day": "Friday", "time": "8:00 PM MT", "note": "DJ set" }
+    ],
+    "tiktokUrl": "https://www.tiktok.com/@yourhandle",
+    "ctaLabel": "Follow on TikTok"
+  },
+  "kindness": {
+    "title": "Kindness Matters",
+    "body": "Replace this with what Kindness Matters means to you: the mission, why it matters, and how people can take part.",
+    "images": [],
+    "storiesEnabled": true,
+    "storiesIntro": "Did someone do something kind for you, or did you pay it forward? Share your story. Approved stories show up below."
+  },
+  "fanClub": {
+    "title": "Fan Club",
+    "intro": "Show some love! Upload a pic of yourself and once it's approved you'll show up on the Fan Wall.",
+    "rules": [
+      "Only upload photos of yourself, or photos you have permission to share.",
+      "Keep it family-friendly. No nudity, violence, or hate.",
+      "No ads, links, or spam.",
+      "Every photo is reviewed before it goes live."
+    ]
+  },
+  "merch": {
+    "title": "Merch",
+    "intro": "Official DJ Novocane gear. Every order supports the music.",
+    "storeUrl": "https://yourstore.printify.me",
+    "items": [
+      { "name": "Nest Hoodie", "price": "$45", "image": "", "url": "https://yourstore.printify.me" },
+      { "name": "DJ Novocane Tee", "price": "$25", "image": "", "url": "https://yourstore.printify.me" },
+      { "name": "Kindness Matters Mug", "price": "$18", "image": "", "url": "https://yourstore.printify.me" }
+    ]
+  },
+  "customSong": {
+    "title": "Custom Songs",
+    "intro": "A one-of-a-kind song written and produced about your person, your story, or your moment. Perfect for birthdays, anniversaries, proposals, memorials, or just because.",
+    "steps": [
+      { "title": "1. Tell me the story", "text": "Fill out the form with as much detail as you can." },
+      { "title": "2. Pay to lock it in", "text": "Pay with one of the options after you submit." },
+      { "title": "3. I create your song", "text": "I write and produce it around your story." },
+      { "title": "4. You get your song", "text": "Delivered by email, ready to share." }
+    ],
+    "tiers": [
+      { "name": "Standard", "price": "$50", "description": "A full custom song with your details woven in.", "features": "Up to 3 minutes\n1 revision\nMP3 delivery" },
+      { "name": "Premium", "price": "$100", "description": "Extra polish and faster delivery.", "features": "Up to 4 minutes\n2 revisions\nMP3 + WAV\nRush delivery" }
+    ],
+    "turnaround": "7–10 days",
+    "revisions": "1 revision included",
+    "genres": ["Pop", "R&B", "Hip-Hop", "Country", "Rock", "EDM / Dance", "Ballad", "Acoustic", "Gospel", "Latin"],
+    "payment": [
+      { "label": "Pay with Venmo", "url": "https://venmo.com/u/yourhandle" },
+      { "label": "Pay with PayPal", "url": "https://paypal.me/yourhandle" }
+    ],
+    "paymentNote": "Include your name and \"Custom Song\" in the payment note. Work starts once payment is received."
+  },
+  "songIdeas": {
+    "title": "Pitch a Song Idea",
+    "intro": "Have an idea for a song? A title, a feeling, a story, a line stuck in your head? Send it in. I read every one."
+  },
+  "legal": {
+    "privacy": "Replace with your privacy policy.\n\nWhat we collect: information you submit in forms (name, email, photos, song details).\n\nHow we use it: to fulfill custom song orders, review Fan Club submissions, and contact you about your submission.\n\nWe never sell your information. To request deletion, email us.",
+    "terms": "Replace with your terms.\n\nFan Club: by uploading you confirm the photo is of you or you have permission, and you allow it to be shown on this site. We may remove any submission at any time.\n\nSong Ideas: submitted ideas may be used, changed, or built on with no payment or credit guaranteed.\n\nCustom Songs: work begins after payment. Turnaround times are estimates."
+  }
+}

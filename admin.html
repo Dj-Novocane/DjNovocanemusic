@@ -1,0 +1,811 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex, nofollow">
+<title>Admin · DJ Novocane</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Outfit:wght@400;600;800&display=swap" rel="stylesheet">
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+<script>
+/* ================== CONFIG ==================
+   Use the SAME values you put in index.html.                                  */
+const CONFIG = {
+  SUPABASE_URL: "",       // e.g. "https://abcdefghijkl.supabase.co"
+  SUPABASE_ANON_KEY: "",  // e.g. "eyJhbGciOi..."
+  BUCKET: "fan-uploads"
+};
+/* ============================================ */
+</script>
+
+<style>
+:root{--primary:#ff2bd6;--accent:#22e6ff;--bg:#0d0a16;--panel:#161124;--panel2:#1e1830;--line:#2e2645;--text:#f1edfb;--muted:#a79fbf;--ok:#2ee59d;--warn:#ffcc00;--bad:#ff4d6d;
+  --display:'Bebas Neue',Impact,sans-serif;--body:'Outfit',system-ui,-apple-system,Segoe UI,Roboto,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:15px/1.5 var(--body)}
+h1,h2,h3{font-family:var(--display);font-weight:400;letter-spacing:.04em;margin:0 0 .5em;line-height:1}
+h1{font-size:2rem}h2{font-size:1.7rem}h3{font-size:1.3rem}
+a{color:var(--accent)}
+button,.btn{font:600 .92rem var(--body);border-radius:10px;border:1px solid var(--line);background:var(--panel2);color:var(--text);padding:9px 14px;cursor:pointer;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+button:hover,.btn:hover{border-color:var(--accent)}
+button.primary{background:linear-gradient(135deg,var(--primary),#9b3cff);border:0;color:#fff}
+button.ok{background:color-mix(in srgb,var(--ok) 20%,var(--panel2));border-color:color-mix(in srgb,var(--ok) 60%,transparent)}
+button.bad{background:color-mix(in srgb,var(--bad) 18%,var(--panel2));border-color:color-mix(in srgb,var(--bad) 55%,transparent)}
+button.sm{padding:5px 9px;font-size:.82rem}
+button[disabled]{opacity:.5;cursor:not-allowed}
+input,select,textarea{width:100%;padding:9px 11px;border-radius:9px;border:1px solid var(--line);background:#0b0814;color:var(--text);font:400 .95rem var(--body)}
+textarea{min-height:90px;resize:vertical}
+input:focus,select:focus,textarea:focus{outline:none;border-color:var(--accent)}
+input[type=color]{padding:2px;height:40px;width:56px;flex:none}
+input[type=checkbox]{width:18px;height:18px;accent-color:var(--primary)}
+label.f{display:grid;gap:4px;font-weight:600;font-size:.88rem;color:var(--muted)}
+.wrap{max-width:1200px;margin:0 auto;padding:0 18px}
+header{position:sticky;top:0;z-index:20;background:rgba(13,10,22,.92);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+header .wrap{display:flex;align-items:center;gap:14px;flex-wrap:wrap;padding-top:10px;padding-bottom:10px}
+.brand{font-family:var(--display);font-size:1.6rem;letter-spacing:.06em}
+.brand span{color:var(--primary)}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;flex:1}
+.tabs button{background:transparent;border-color:transparent}
+.tabs button.on{background:var(--panel2);border-color:var(--line);color:var(--primary)}
+.badge{background:var(--primary);color:#fff;border-radius:999px;padding:0 7px;font-size:.75rem;min-width:20px;text-align:center}
+.badge:empty{display:none}
+main{padding:22px 0 80px}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px}
+.bar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:16px}
+.bar .sp{flex:1}
+.status{font-size:.88rem;color:var(--muted)}
+.status.dirty{color:var(--warn)}
+details.sec{background:var(--panel);border:1px solid var(--line);border-radius:14px;margin-bottom:12px}
+details.sec>summary{cursor:pointer;padding:14px 18px;font-family:var(--display);font-size:1.35rem;letter-spacing:.05em;list-style:none;display:flex;justify-content:space-between}
+details.sec>summary::after{content:"+";color:var(--primary)}
+details.sec[open]>summary::after{content:"–"}
+details.sec>.body{padding:4px 18px 18px;display:grid;gap:14px}
+fieldset{border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:12px;margin:0}
+legend{color:var(--muted);font-weight:600;font-size:.88rem;padding:0 6px}
+.item{background:var(--panel2);border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:10px}
+.item-head{display:flex;gap:6px;align-items:center}
+.item-head b{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.listwrap{display:grid;gap:10px}
+.row{display:flex;gap:8px;align-items:center}
+.imgfield{display:flex;gap:10px;align-items:center}
+.imgfield img{width:56px;height:56px;object-fit:cover;border-radius:8px;border:1px solid var(--line);background:#000;flex:none}
+.hint{font-size:.8rem;color:var(--muted);font-weight:400}
+.grid{display:grid;gap:14px;grid-template-columns:repeat(auto-fill,minmax(230px,1fr))}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:14px;overflow:hidden;display:flex;flex-direction:column}
+.card img{width:100%;aspect-ratio:1;object-fit:cover;background:#000}
+.card .b{padding:12px;display:grid;gap:6px;flex:1}
+.card .acts{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 12px}
+.pill{display:inline-block;padding:2px 9px;border-radius:999px;font-size:.75rem;font-weight:700;text-transform:uppercase;letter-spacing:.05em}
+.pill.pending,.pill.new{background:color-mix(in srgb,var(--warn) 22%,transparent);color:var(--warn)}
+.pill.approved,.pill.delivered{background:color-mix(in srgb,var(--ok) 20%,transparent);color:var(--ok)}
+.pill.rejected,.pill.cancelled{background:color-mix(in srgb,var(--bad) 20%,transparent);color:var(--bad)}
+.pill.in_progress{background:color-mix(in srgb,var(--accent) 20%,transparent);color:var(--accent)}
+table{width:100%;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-size:.8rem;text-transform:uppercase;letter-spacing:.06em}
+tr.click{cursor:pointer}
+tr.click:hover td{background:var(--panel2)}
+.muted{color:var(--muted)}
+.empty{padding:40px;text-align:center;color:var(--muted)}
+.toast{position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:var(--panel2);border:1px solid var(--line);padding:12px 18px;border-radius:12px;z-index:100;box-shadow:0 10px 30px rgba(0,0,0,.5);max-width:90vw}
+.toast.ok{border-color:var(--ok)}.toast.err{border-color:var(--bad)}
+dialog{background:var(--panel);color:var(--text);border:1px solid var(--line);border-radius:16px;max-width:760px;width:94vw;padding:0}
+dialog::backdrop{background:rgba(0,0,0,.65)}
+dialog .dh{display:flex;justify-content:space-between;align-items:center;padding:14px 18px;border-bottom:1px solid var(--line)}
+dialog .db{padding:18px;display:grid;gap:12px;max-height:70vh;overflow:auto}
+dl{display:grid;grid-template-columns:150px 1fr;gap:6px 14px;margin:0}
+dt{color:var(--muted);font-size:.85rem}
+dd{margin:0;white-space:pre-wrap;word-break:break-word}
+@media(max-width:600px){dl{grid-template-columns:1fr}dt{margin-top:6px}}
+.lock{min-height:100vh;display:grid;place-items:center;padding:20px}
+.lock .panel{max-width:440px;width:100%;display:grid;gap:14px}
+.two{display:grid;gap:12px}
+@media(min-width:700px){.two{grid-template-columns:1fr 1fr}}
+.stars{color:var(--warn);font-size:1.2rem;background:none;border:0;padding:0 4px}
+pre.raw{margin:0}
+textarea.json{min-height:60vh;font:13px/1.45 ui-monospace,Menlo,Consolas,monospace}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+
+<!-- LOCK SCREEN -->
+<div class="lock" id="lockView" hidden>
+  <div class="panel">
+    <div class="brand">DJ <span>NOVOCANE</span> · Admin</div>
+    <div id="sbLoginBox">
+      <h3>Sign in</h3>
+      <form id="loginForm" style="display:grid;gap:10px">
+        <label class="f">Email<input type="email" name="email" required autocomplete="username"></label>
+        <label class="f">Password<input type="password" name="password" required autocomplete="current-password"></label>
+        <button class="primary" type="submit">Sign In</button>
+        <div id="loginMsg" class="hint"></div>
+      </form>
+    </div>
+    <div id="sbMissing" class="hint" hidden>Supabase isn't configured yet (see the CONFIG block at the top of admin.html). You can still edit site content once your GitHub connection is set up below.</div>
+    <details>
+      <summary class="hint" style="cursor:pointer">Set up the GitHub connection (needed to edit site content)</summary>
+      <div style="display:grid;gap:10px;margin-top:10px" id="ghLockForm"></div>
+    </details>
+  </div>
+</div>
+
+<!-- APP -->
+<div id="appView" hidden>
+<header><div class="wrap">
+  <div class="brand">DJ <span>NOVOCANE</span></div>
+  <nav class="tabs" id="tabs">
+    <button data-tab="content" class="on">Site Content</button>
+    <button data-tab="photos">Fan Photos <span class="badge" id="bPhotos"></span></button>
+    <button data-tab="stories">Kindness Stories <span class="badge" id="bStories"></span></button>
+    <button data-tab="orders">Song Orders <span class="badge" id="bOrders"></span></button>
+    <button data-tab="ideas">Song Ideas <span class="badge" id="bIdeas"></span></button>
+    <button data-tab="settings">Settings</button>
+  </nav>
+  <a class="btn" href="index.html" target="_blank" rel="noopener">View Site ↗</a>
+</div></header>
+
+<main class="wrap">
+
+  <!-- CONTENT -->
+  <section data-pane="content">
+    <div class="bar">
+      <button id="reloadBtn">↻ Reload</button>
+      <button id="rawBtn">Advanced: Raw JSON</button>
+      <span class="sp"></span>
+      <span class="status" id="contentStatus">Loading…</span>
+      <button id="previewBtn">Preview</button>
+      <button id="publishBtn" class="primary">Publish</button>
+    </div>
+    <div id="ghWarn" class="panel" style="margin-bottom:14px" hidden>
+      <b>Read-only:</b> add your GitHub connection in <a href="#" data-goto="settings">Settings</a> to upload images and publish changes.
+    </div>
+    <div id="formEditor"></div>
+    <div id="rawEditor" hidden class="panel">
+      <p class="hint">Edit the full content.json directly. Click "Apply" to check it and load it back into the forms, then Publish.</p>
+      <textarea class="json" id="rawText" spellcheck="false"></textarea>
+      <div class="bar" style="margin:10px 0 0"><button id="rawApply" class="primary">Apply JSON</button><button id="rawCancel">Back to Forms</button><span class="status" id="rawMsg"></span></div>
+    </div>
+  </section>
+
+  <!-- FAN PHOTOS -->
+  <section data-pane="photos" hidden>
+    <div class="bar">
+      <select id="photoFilter" style="width:auto"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All</option></select>
+      <button id="photoRefresh">↻ Refresh</button><span class="sp"></span><span class="status" id="photoCount"></span>
+    </div>
+    <div id="photoList" class="grid"></div>
+  </section>
+
+  <!-- STORIES -->
+  <section data-pane="stories" hidden>
+    <div class="bar">
+      <select id="storyFilter" style="width:auto"><option value="pending">Pending</option><option value="approved">Approved</option><option value="rejected">Rejected</option><option value="all">All</option></select>
+      <button id="storyRefresh">↻ Refresh</button><span class="sp"></span><span class="status" id="storyCount"></span>
+    </div>
+    <div id="storyList" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div>
+  </section>
+
+  <!-- ORDERS -->
+  <section data-pane="orders" hidden>
+    <div class="bar">
+      <select id="orderFilter" style="width:auto"><option value="open">Open (New + In Progress)</option><option value="new">New</option><option value="in_progress">In Progress</option><option value="delivered">Delivered</option><option value="cancelled">Cancelled</option><option value="all">All</option></select>
+      <button id="orderRefresh">↻ Refresh</button><button id="orderCsv">Export CSV</button><span class="sp"></span><span class="status" id="orderCount"></span>
+    </div>
+    <div class="panel" style="padding:0;overflow:auto"><table><thead><tr><th>Date</th><th>Name</th><th>About</th><th>Occasion</th><th>Package</th><th>Needed by</th><th>Status</th></tr></thead><tbody id="orderRows"></tbody></table></div>
+  </section>
+
+  <!-- IDEAS -->
+  <section data-pane="ideas" hidden>
+    <div class="bar">
+      <select id="ideaFilter" style="width:auto"><option value="all">All ideas</option><option value="starred">★ Starred</option><option value="new">Unread</option></select>
+      <select id="ideaSort" style="width:auto"><option value="desc">Newest first</option><option value="asc">Oldest first</option></select>
+      <button id="ideaRefresh">↻ Refresh</button><button id="ideaCsv">Export CSV</button><span class="sp"></span><span class="status" id="ideaCount"></span>
+    </div>
+    <div id="ideaList" class="grid" style="grid-template-columns:repeat(auto-fill,minmax(300px,1fr))"></div>
+  </section>
+
+  <!-- SETTINGS -->
+  <section data-pane="settings" hidden>
+    <div class="two">
+      <div class="panel">
+        <h2>GitHub (site content)</h2>
+        <p class="hint">Used to save content.json and upload images. Stored only in this browser on this device. Never shared, never committed.</p>
+        <div id="ghSettingsForm" style="display:grid;gap:10px"></div>
+      </div>
+      <div class="panel">
+        <h2>Supabase (fan submissions)</h2>
+        <div id="sbSettings"></div>
+      </div>
+    </div>
+  </section>
+</main>
+</div>
+
+<dialog id="dlg"><div class="dh"><h2 id="dlgTitle"></h2><button id="dlgClose">✕</button></div><div class="db" id="dlgBody"></div></dialog>
+
+<script>
+(() => {
+"use strict";
+const $ = (s, el = document) => el.querySelector(s);
+const $$ = (s, el = document) => [...el.querySelectorAll(s)];
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;" }[c]));
+const fmtDate = d => d ? new Date(d).toLocaleString([], { month: "short", day: "numeric", year: "numeric", hour: "numeric", minute: "2-digit" }) : "";
+const h = html => { const t = document.createElement("template"); t.innerHTML = html.trim(); return t.content.firstElementChild; };
+function toast(msg, type = "ok", ms = 3500) {
+  const t = h(`<div class="toast ${type}">${esc(msg)}</div>`); document.body.appendChild(t); setTimeout(() => t.remove(), ms);
+}
+
+/* ================= Supabase ================= */
+const sb = (CONFIG.SUPABASE_URL && CONFIG.SUPABASE_ANON_KEY && window.supabase)
+  ? window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, { auth: { persistSession: true, storageKey: "dn_admin_auth" } })
+  : null;
+let session = null;
+
+/* ================= GitHub ================= */
+const GH_KEY = "dn_github";
+const gh = () => { try { return JSON.parse(localStorage.getItem(GH_KEY)) || {}; } catch { return {}; } };
+const ghReady = () => { const g = gh(); return !!(g.token && g.owner && g.repo); };
+function guessRepo() {
+  // username.github.io/repo/admin.html → owner=username, repo=repo
+  const m = location.hostname.match(/^([^.]+)\.github\.io$/);
+  if (!m) return {};
+  const seg = location.pathname.split("/").filter(Boolean);
+  const repo = seg.length > 1 ? seg[0] : `${m[1]}.github.io`;
+  return { owner: m[1], repo };
+}
+async function ghFetch(path, opts = {}) {
+  const g = gh();
+  const r = await fetch(`https://api.github.com/repos/${encodeURIComponent(g.owner)}/${encodeURIComponent(g.repo)}${path}`, {
+    ...opts,
+    headers: { "Accept": "application/vnd.github+json", "Authorization": `Bearer ${g.token}`, "X-GitHub-Api-Version": "2022-11-28", ...(opts.headers || {}) }
+  });
+  if (!r.ok) {
+    let m = ""; try { m = (await r.json()).message; } catch {}
+    throw new Error(`GitHub ${r.status}: ${m || r.statusText}`);
+  }
+  return r.status === 204 ? null : r.json();
+}
+const b64FromBytes = bytes => { let s = ""; const CH = 0x8000; for (let i = 0; i < bytes.length; i += CH) s += String.fromCharCode.apply(null, bytes.subarray(i, i + CH)); return btoa(s); };
+const b64EncodeUtf8 = str => b64FromBytes(new TextEncoder().encode(str));
+const b64DecodeUtf8 = b64 => { const bin = atob(b64.replace(/\n/g, "")); const bytes = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i); return new TextDecoder().decode(bytes); };
+const branch = () => gh().branch || "main";
+
+async function ghGetFile(path) {
+  const j = await ghFetch(`/contents/${path}?ref=${encodeURIComponent(branch())}`);
+  return { sha: j.sha, text: j.content ? b64DecodeUtf8(j.content) : null };
+}
+async function ghPutFile(path, base64, message, sha) {
+  const body = { message, content: base64, branch: branch() };
+  if (sha) body.sha = sha;
+  return ghFetch(`/contents/${path}`, { method: "PUT", body: JSON.stringify(body), headers: { "Content-Type": "application/json" } });
+}
+
+function ghForm(container, onSaved) {
+  const g = { ...guessRepo(), branch: "main", ...gh() };
+  container.innerHTML = `
+    <div class="two">
+      <label class="f">Repo owner (your GitHub username)<input id="ghOwner" value="${esc(g.owner || "")}"></label>
+      <label class="f">Repo name<input id="ghRepo" value="${esc(g.repo || "")}"></label>
+    </div>
+    <label class="f">Branch<input id="ghBranch" value="${esc(g.branch || "main")}"></label>
+    <label class="f">Fine-grained personal access token <span class="hint">Contents: Read and write, this repo only</span>
+      <input id="ghToken" type="password" autocomplete="off" placeholder="${g.token ? "•••••••• saved — leave blank to keep" : "github_pat_…"}"></label>
+    <div class="row"><button class="primary" id="ghSave">Save</button><button id="ghTest">Test Connection</button>${g.token ? `<button class="bad" id="ghForget">Forget Token</button>` : ""}</div>
+    <div class="hint" id="ghMsg"></div>`;
+  const save = () => {
+    const cur = gh();
+    const tok = $("#ghToken", container).value.trim();
+    const next = { owner: $("#ghOwner", container).value.trim(), repo: $("#ghRepo", container).value.trim(), branch: $("#ghBranch", container).value.trim() || "main", token: tok || cur.token || "" };
+    localStorage.setItem(GH_KEY, JSON.stringify(next));
+    return next;
+  };
+  $("#ghSave", container).onclick = () => { save(); $("#ghMsg", container).textContent = "Saved on this device."; onSaved && onSaved(); };
+  $("#ghTest", container).onclick = async () => {
+    save(); const msg = $("#ghMsg", container); msg.textContent = "Testing…";
+    try {
+      const repo = await ghFetch("");
+      await ghGetFile("content.json");
+      msg.innerHTML = `<span style="color:var(--ok)">✓ Connected to ${esc(repo.full_name)} and found content.json.</span>`;
+      onSaved && onSaved();
+    } catch (e) { msg.innerHTML = `<span style="color:var(--bad)">✗ ${esc(e.message)}</span>`; }
+  };
+  const f = $("#ghForget", container);
+  if (f) f.onclick = () => { if (confirm("Remove the saved GitHub token from this browser?")) { const c = gh(); c.token = ""; localStorage.setItem(GH_KEY, JSON.stringify(c)); ghForm(container, onSaved); boot(); } };
+}
+
+/* ================= Content editor ================= */
+const ICONS = ["tiktok","instagram","spotify","applemusic","youtube","venmo","paypal","cashapp","facebook","x","soundcloud","twitch","music","shop","star","heart","mail","link","idea"];
+const T = (k, l, t = "text", extra = {}) => ({ k, l, t, ...extra });
+const SCHEMA = [
+  { k: "site", l: "Site & Brand", t: "object", fields: [
+    T("artistName", "Artist name"), T("tagline", "Tagline"), T("metaDescription", "Search / share description", "textarea"),
+    T("heroImage", "Home hero background image", "image"), T("aboutTeaserImage", "Profile picture (Links page)", "image"),
+    T("shareImage", "Social share image (1200×630 works best)", "image"), T("contactEmail", "Contact email"),
+    { k: "colors", l: "Colors", t: "object", fields: [T("primary", "Primary", "color"), T("accent", "Accent", "color"), T("background", "Background", "color")] }
+  ]},
+  { k: "socials", l: "Social Icons (top of home + footer)", t: "list", title: "label", item: [T("label", "Label"), T("url", "URL"), T("icon", "Icon", "icon")] },
+  { k: "links", l: "Links Page Buttons", t: "list", title: "label", item: [T("label", "Button text"), T("url", "URL (or #merch, #custom-song…)"), T("icon", "Icon", "icon"), T("highlight", "Highlight this button", "bool")] },
+  { k: "home", l: "Home Page", t: "object", fields: [
+    T("heroKicker", "Small text above name"), T("ctaLabel", "Main button text"), T("ctaUrl", "Main button link"),
+    T("spotifyEmbed", "Spotify embed (paste any open.spotify.com track/album/playlist link, or leave blank)"),
+    { k: "teasers", l: "Teaser cards", t: "list", title: "title", item: [T("title", "Title"), T("text", "Text", "textarea"), T("link", "Link")] }
+  ]},
+  { k: "about", l: "About Me", t: "object", fields: [
+    T("title", "Page title"), T("body", "Bio (blank line = new paragraph)", "textarea", { big: true }),
+    { k: "photos", l: "Photos", t: "list", title: "alt", item: [T("src", "Image", "image"), T("alt", "Description (for accessibility)")] }
+  ]},
+  { k: "nest", l: "The Nest", t: "object", fields: [
+    T("title", "Page title"), T("intro", "Intro", "textarea"),
+    { k: "whatWeDo", l: "What we do", t: "list", title: "title", item: [T("title", "Title"), T("text", "Text", "textarea")] },
+    { k: "schedule", l: "Live schedule", t: "list", title: "day", item: [T("day", "Day"), T("time", "Time"), T("note", "Note")] },
+    T("tiktokUrl", "TikTok URL"), T("ctaLabel", "Button text")
+  ]},
+  { k: "kindness", l: "Kindness Matters", t: "object", fields: [
+    T("title", "Page title"), T("body", "Mission text (blank line = new paragraph)", "textarea", { big: true }),
+    { k: "images", l: "Images", t: "list", title: "alt", item: [T("src", "Image", "image"), T("alt", "Description")] },
+    T("storiesEnabled", "Show the 'share a kindness story' form", "bool"), T("storiesIntro", "Story form intro", "textarea")
+  ]},
+  { k: "fanClub", l: "Fan Club", t: "object", fields: [T("title", "Page title"), T("intro", "Intro", "textarea"), T("rules", "Community rules", "strings")] },
+  { k: "merch", l: "Merch", t: "object", fields: [
+    T("title", "Page title"), T("intro", "Intro", "textarea"), T("storeUrl", "Printify store URL"),
+    { k: "items", l: "Products", t: "list", title: "name", item: [T("name", "Name"), T("price", "Price (e.g. $25)"), T("image", "Image", "image"), T("url", "Product link (blank = store)")] }
+  ]},
+  { k: "customSong", l: "Custom Songs", t: "object", fields: [
+    T("title", "Page title"), T("intro", "Intro", "textarea"), T("turnaround", "Turnaround"), T("revisions", "Revisions"),
+    { k: "steps", l: "How it works", t: "list", title: "title", item: [T("title", "Title"), T("text", "Text", "textarea")] },
+    { k: "tiers", l: "Pricing tiers", t: "list", title: "name", item: [T("name", "Name"), T("price", "Price"), T("description", "Description", "textarea"), T("features", "Features (one per line)", "textarea")] },
+    T("genres", "Genre choices", "strings"),
+    { k: "payment", l: "Payment buttons", t: "list", title: "label", item: [T("label", "Button text"), T("url", "Payment link")] },
+    T("paymentNote", "Payment note", "textarea")
+  ]},
+  { k: "songIdeas", l: "Song Ideas Page", t: "object", fields: [T("title", "Page title"), T("intro", "Intro", "textarea")] },
+  { k: "legal", l: "Privacy & Terms", t: "object", fields: [T("privacy", "Privacy policy", "textarea", { big: true }), T("terms", "Terms", "textarea", { big: true })] }
+];
+
+let draft = null, loadedFrom = "", dirty = false;
+const localThumbs = {};
+function setDirty(v = true) {
+  dirty = v;
+  const s = $("#contentStatus");
+  s.textContent = v ? "● Unsaved changes" : (loadedFrom ? `Loaded from ${loadedFrom}` : "");
+  s.classList.toggle("dirty", v);
+}
+window.addEventListener("beforeunload", e => { if (dirty) { e.preventDefault(); e.returnValue = ""; } });
+
+async function loadDraft() {
+  $("#contentStatus").textContent = "Loading…";
+  $("#ghWarn").hidden = ghReady();
+  $("#publishBtn").disabled = !ghReady();
+  const fromSite = async () => { const r = await fetch("content.json?v=" + Date.now(), { cache: "no-store" }); if (!r.ok) throw new Error("content.json not found"); return r.json(); };
+  try {
+    if (ghReady()) {
+      try { const f = await ghGetFile("content.json"); draft = JSON.parse(f.text); loadedFrom = "GitHub"; }
+      catch (e) { draft = await fromSite(); loadedFrom = "live site"; toast("Couldn't reach GitHub (" + e.message + "). Loaded the live copy instead. Check Settings → Test Connection.", "err", 8000); }
+    } else { draft = await fromSite(); loadedFrom = "live site (read-only)"; }
+    renderEditor(); setDirty(false);
+  } catch (e) { $("#contentStatus").textContent = "Couldn't load content: " + e.message; }
+}
+
+function renderEditor() {
+  const root = $("#formEditor"); root.innerHTML = "";
+  const open = new Set($$("details.sec[open]").map(d => d.dataset.k));
+  SCHEMA.forEach((def, i) => {
+    const d = h(`<details class="sec" data-k="${def.k}" ${open.has(def.k) || (!open.size && i === 0) ? "open" : ""}><summary>${esc(def.l)}</summary><div class="body"></div></details>`);
+    $(".body", d).appendChild(def.t === "list" ? listField(def, draft, def.k) : objectBody(def.fields, (draft[def.k] ||= {})));
+    root.appendChild(d);
+  });
+}
+
+function objectBody(fields, obj) {
+  const box = document.createElement("div"); box.style.cssText = "display:grid;gap:12px";
+  fields.forEach(f => box.appendChild(field(f, obj)));
+  return box;
+}
+
+function field(def, obj) {
+  const k = def.k;
+  if (def.t === "object") {
+    const fs = h(`<fieldset><legend>${esc(def.l)}</legend></fieldset>`);
+    fs.appendChild(objectBody(def.fields, (obj[k] ||= {}))); return fs;
+  }
+  if (def.t === "list") { const fs = h(`<fieldset><legend>${esc(def.l)}</legend></fieldset>`); fs.appendChild(listField(def, obj, k)); return fs; }
+  if (def.t === "strings") return stringsField(def, obj, k);
+  if (def.t === "bool") {
+    const el = h(`<label class="f" style="display:flex;gap:8px;align-items:center;color:var(--text)"><input type="checkbox"> ${esc(def.l)}</label>`);
+    const cb = $("input", el); cb.checked = !!obj[k]; cb.onchange = () => { obj[k] = cb.checked; setDirty(); }; return el;
+  }
+  if (def.t === "color") {
+    const el = h(`<label class="f">${esc(def.l)}<div class="row"><input type="color"><input type="text" maxlength="9"></div></label>`);
+    const [c, t] = $$("input", el); c.value = /^#[0-9a-f]{6}$/i.test(obj[k] || "") ? obj[k] : "#000000"; t.value = obj[k] || "";
+    c.oninput = () => { t.value = c.value; obj[k] = c.value; setDirty(); };
+    t.oninput = () => { obj[k] = t.value; if (/^#[0-9a-f]{6}$/i.test(t.value)) c.value = t.value; setDirty(); };
+    return el;
+  }
+  if (def.t === "icon") {
+    const el = h(`<label class="f">${esc(def.l)}<select>${ICONS.map(i => `<option value="${i}">${i}</option>`).join("")}</select></label>`);
+    const s = $("select", el); s.value = ICONS.includes(obj[k]) ? obj[k] : "link"; if (!obj[k]) obj[k] = s.value;
+    s.onchange = () => { obj[k] = s.value; setDirty(); }; return el;
+  }
+  if (def.t === "image") return imageField(def, obj, k);
+  const tag = def.t === "textarea" ? "textarea" : "input";
+  const el = h(`<label class="f">${esc(def.l)}<${tag}${def.big ? ' style="min-height:200px"' : ""}></${tag === "input" ? "input" : "textarea"}></label>`);
+  const inp = $(tag, el); inp.value = obj[k] ?? "";
+  inp.oninput = () => { obj[k] = inp.value; setDirty(); };
+  return el;
+}
+
+function listField(def, obj, k) {
+  const arr = (obj[k] ||= []);
+  const box = h(`<div class="listwrap"></div>`);
+  const redraw = () => {
+    box.innerHTML = "";
+    arr.forEach((item, i) => {
+      const it = h(`<div class="item"><div class="item-head"><b>${esc(item[def.title] || `Item ${i + 1}`)}</b>
+        <button class="sm" data-a="up" title="Move up" ${i === 0 ? "disabled" : ""}>↑</button>
+        <button class="sm" data-a="down" title="Move down" ${i === arr.length - 1 ? "disabled" : ""}>↓</button>
+        <button class="sm bad" data-a="del" title="Remove">✕</button></div></div>`);
+      def.item.forEach(f => it.appendChild(field(f, item)));
+      it.querySelector(".item-head").onclick = e => {
+        const a = e.target.dataset.a; if (!a) return;
+        if (a === "up") [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+        if (a === "down") [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
+        if (a === "del") { if (!confirm("Remove this item?")) return; arr.splice(i, 1); }
+        setDirty(); redraw();
+      };
+      if (def.title) it.addEventListener("input", () => { $(".item-head b", it).textContent = item[def.title] || `Item ${i + 1}`; });
+      box.appendChild(it);
+    });
+    const add = h(`<button>+ Add ${esc(def.l.replace(/s$/, "").toLowerCase())}</button>`);
+    add.onclick = () => { const n = {}; def.item.forEach(f => n[f.k] = f.t === "bool" ? false : ""); arr.push(n); setDirty(); redraw(); };
+    box.appendChild(add);
+  };
+  redraw(); return box;
+}
+
+function stringsField(def, obj, k) {
+  const arr = (obj[k] ||= []);
+  const fs = h(`<fieldset><legend>${esc(def.l)}</legend><div class="listwrap"></div></fieldset>`);
+  const box = $(".listwrap", fs);
+  const redraw = () => {
+    box.innerHTML = "";
+    arr.forEach((v, i) => {
+      const r = h(`<div class="row"><input><button class="sm" data-a="up" ${i === 0 ? "disabled" : ""}>↑</button><button class="sm" data-a="down" ${i === arr.length - 1 ? "disabled" : ""}>↓</button><button class="sm bad" data-a="del">✕</button></div>`);
+      const inp = $("input", r); inp.value = v; inp.oninput = () => { arr[i] = inp.value; setDirty(); };
+      r.onclick = e => { const a = e.target.dataset.a; if (!a) return;
+        if (a === "up") [arr[i - 1], arr[i]] = [arr[i], arr[i - 1]];
+        if (a === "down") [arr[i + 1], arr[i]] = [arr[i], arr[i + 1]];
+        if (a === "del") arr.splice(i, 1);
+        setDirty(); redraw(); };
+      box.appendChild(r);
+    });
+    const add = h(`<button>+ Add</button>`); add.onclick = () => { arr.push(""); setDirty(); redraw(); box.querySelector(".row:last-of-type input")?.focus(); };
+    box.appendChild(add);
+  };
+  redraw(); return fs;
+}
+
+function imageField(def, obj, k) {
+  const el = h(`<label class="f">${esc(def.l)}<div class="imgfield"><img alt=""><input placeholder="images/photo.jpg or https://…"><button type="button">Upload</button><button type="button" class="sm bad" title="Clear">✕</button></div><span class="hint up"></span></label>`);
+  const img = $("img", el), inp = $("input", el), [upBtn, clr] = $$("button", el), hint = $(".up", el);
+  const show = () => { const v = obj[k] || ""; img.src = localThumbs[v] || v || ""; img.style.visibility = v ? "visible" : "hidden"; };
+  inp.value = obj[k] || ""; show();
+  inp.oninput = () => { obj[k] = inp.value.trim(); setDirty(); show(); };
+  clr.onclick = e => { e.preventDefault(); obj[k] = ""; inp.value = ""; setDirty(); show(); };
+  upBtn.onclick = e => {
+    e.preventDefault();
+    if (!ghReady()) { toast("Add your GitHub connection in Settings to upload images.", "err"); return; }
+    const fi = h(`<input type="file" accept="image/*">`);
+    fi.onchange = async () => {
+      const file = fi.files[0]; if (!file) return;
+      upBtn.disabled = true; hint.textContent = "Uploading…";
+      try {
+        const path = await uploadImage(file);
+        localThumbs[path] = URL.createObjectURL(file);
+        obj[k] = path; inp.value = path; setDirty(); show();
+        hint.textContent = "Uploaded ✓  Click Publish to put it on the site.";
+      } catch (err) { hint.textContent = ""; toast(err.message, "err", 6000); }
+      upBtn.disabled = false;
+    };
+    fi.click();
+  };
+  return el;
+}
+
+function compressImage(file, maxDim = 1800, quality = 0.86) {
+  return new Promise((resolve, reject) => {
+    const img = new Image(), url = URL.createObjectURL(file);
+    img.onload = () => {
+      const s = Math.min(1, maxDim / Math.max(img.width, img.height));
+      const cv = document.createElement("canvas"); cv.width = Math.round(img.width * s); cv.height = Math.round(img.height * s);
+      cv.getContext("2d").drawImage(img, 0, 0, cv.width, cv.height); URL.revokeObjectURL(url);
+      cv.toBlob(b => b ? resolve(b) : reject(new Error("Couldn't process image")), "image/jpeg", quality);
+    };
+    img.onerror = () => { URL.revokeObjectURL(url); reject(new Error("Unsupported image file")); };
+    img.src = url;
+  });
+}
+async function uploadImage(file) {
+  const keepAsIs = /^image\/(gif|svg\+xml)$/.test(file.type);
+  const blob = keepAsIs ? file : await compressImage(file);
+  const ext = keepAsIs ? (file.type === "image/gif" ? "gif" : "svg") : "jpg";
+  const base = file.name.replace(/\.[^.]+$/, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "").slice(0, 40) || "image";
+  const path = `images/${Date.now()}-${base}.${ext}`;
+  const bytes = new Uint8Array(await blob.arrayBuffer());
+  if (bytes.length > 20 * 1024 * 1024) throw new Error("Image is too large (max 20 MB).");
+  await ghPutFile(path, b64FromBytes(bytes), `Upload ${path} via admin`);
+  return path;
+}
+
+async function publish() {
+  if (!ghReady()) { toast("Add your GitHub connection in Settings first.", "err"); return; }
+  const btn = $("#publishBtn"); btn.disabled = true; btn.textContent = "Publishing…";
+  try {
+    const json = JSON.stringify(draft, null, 2) + "\n";
+    let sha; try { sha = (await ghGetFile("content.json")).sha; } catch {}
+    await ghPutFile("content.json", b64EncodeUtf8(json), `Update site content via admin (${new Date().toLocaleString()})`, sha);
+    setDirty(false); loadedFrom = "GitHub";
+    $("#contentStatus").textContent = "✓ Saved. Live in about 1 minute";
+    toast("Saved! Your changes will be live in about 1 minute.");
+  } catch (e) { toast("Publish failed: " + e.message, "err", 7000); }
+  btn.disabled = !ghReady(); btn.textContent = "Publish";
+}
+
+$("#publishBtn").onclick = publish;
+$("#reloadBtn").onclick = () => { if (!dirty || confirm("Discard unsaved changes and reload?")) loadDraft(); };
+$("#previewBtn").onclick = () => {
+  try { localStorage.setItem("dn_preview", JSON.stringify(draft)); window.open("index.html?preview=1#home", "_blank"); }
+  catch (e) { toast("Preview failed: " + e.message, "err"); }
+};
+$("#rawBtn").onclick = () => { $("#rawText").value = JSON.stringify(draft, null, 2); $("#formEditor").hidden = true; $("#rawEditor").hidden = false; $("#rawMsg").textContent = ""; };
+$("#rawCancel").onclick = () => { $("#formEditor").hidden = false; $("#rawEditor").hidden = true; };
+$("#rawApply").onclick = () => {
+  try {
+    const j = JSON.parse($("#rawText").value);
+    if (typeof j !== "object" || Array.isArray(j) || !j) throw new Error("Top level must be an object { … }");
+    draft = j; renderEditor(); setDirty(); $("#rawCancel").click(); toast("JSON applied. Click Publish to save.");
+  } catch (e) { $("#rawMsg").innerHTML = `<span style="color:var(--bad)">Invalid JSON: ${esc(e.message)}</span>`; }
+};
+
+/* ================= Moderation ================= */
+const needSb = el => { if (!sb || !session) { el.innerHTML = `<div class="empty">Sign in to Supabase (Settings tab) to see submissions.</div>`; return true; } return false; };
+async function signedMap(paths, secs = 3600) {
+  const p = paths.filter(Boolean); if (!p.length) return {};
+  const { data } = await sb.storage.from(CONFIG.BUCKET).createSignedUrls(p, secs);
+  const m = {}; (data || []).forEach(u => { if (u.signedUrl) m[u.path] = u.signedUrl; }); return m;
+}
+async function setStatus(table, id, status) {
+  const { error } = await sb.from(table).update({ status }).eq("id", id);
+  if (error) throw error;
+}
+async function delRow(table, id, filePath) {
+  if (filePath) await sb.storage.from(CONFIG.BUCKET).remove([filePath]);
+  const { error } = await sb.from(table).delete().eq("id", id);
+  if (error) throw error;
+}
+async function refreshBadges() {
+  if (!sb || !session) return;
+  const count = async (t, col, vals) => { const { count } = await sb.from(t).select("id", { count: "exact", head: true }).in(col, vals); return count || ""; };
+  $("#bPhotos").textContent = await count("fan_photos", "status", ["pending"]);
+  $("#bStories").textContent = await count("kindness_stories", "status", ["pending"]);
+  $("#bOrders").textContent = await count("song_orders", "status", ["new"]);
+  $("#bIdeas").textContent = await count("song_ideas", "status", ["new"]);
+}
+
+async function loadPhotos() {
+  const el = $("#photoList"); if (needSb(el)) return;
+  el.innerHTML = `<div class="empty">Loading…</div>`;
+  const f = $("#photoFilter").value;
+  let q = sb.from("fan_photos").select("*").order("created_at", { ascending: false }).limit(300);
+  if (f !== "all") q = q.eq("status", f);
+  const { data, error } = await q;
+  if (error) { el.innerHTML = `<div class="empty">${esc(error.message)}</div>`; return; }
+  $("#photoCount").textContent = `${data.length} photo${data.length === 1 ? "" : "s"}`;
+  if (!data.length) { el.innerHTML = `<div class="empty">Nothing here.</div>`; return; }
+  const urls = await signedMap(data.map(d => d.image_path));
+  el.innerHTML = "";
+  data.forEach(d => {
+    const c = h(`<div class="card"><a href="${esc(urls[d.image_path] || "#")}" target="_blank" rel="noopener"><img src="${esc(urls[d.image_path] || "")}" alt=""></a>
+      <div class="b"><div><span class="pill ${d.status}">${d.status}</span></div><b>${esc(d.name)}</b>${d.handle ? `<span class="muted">${esc(d.handle)}</span>` : ""}
+      ${d.caption ? `<span>${esc(d.caption)}</span>` : ""}<span class="hint">${fmtDate(d.created_at)}</span></div>
+      <div class="acts">
+        ${d.status !== "approved" ? `<button class="sm ok" data-a="approved">Approve</button>` : `<button class="sm" data-a="pending">Un-approve</button>`}
+        ${d.status !== "rejected" ? `<button class="sm" data-a="rejected">Reject</button>` : ""}
+        <button class="sm bad" data-a="delete">Delete</button></div></div>`);
+    $(".acts", c).onclick = async e => {
+      const a = e.target.dataset.a; if (!a) return;
+      try {
+        if (a === "delete") { if (!confirm("Permanently delete this photo? This can't be undone.")) return; await delRow("fan_photos", d.id, d.image_path); }
+        else await setStatus("fan_photos", d.id, a);
+        toast(a === "approved" ? "Approved. It's on the Fan Wall now." : a === "delete" ? "Deleted." : "Updated.");
+        loadPhotos(); refreshBadges();
+      } catch (err) { toast(err.message, "err"); }
+    };
+    el.appendChild(c);
+  });
+}
+
+async function loadStories() {
+  const el = $("#storyList"); if (needSb(el)) return;
+  el.innerHTML = `<div class="empty">Loading…</div>`;
+  const f = $("#storyFilter").value;
+  let q = sb.from("kindness_stories").select("*").order("created_at", { ascending: false }).limit(300);
+  if (f !== "all") q = q.eq("status", f);
+  const { data, error } = await q;
+  if (error) { el.innerHTML = `<div class="empty">${esc(error.message)}</div>`; return; }
+  $("#storyCount").textContent = `${data.length} stor${data.length === 1 ? "y" : "ies"}`;
+  if (!data.length) { el.innerHTML = `<div class="empty">Nothing here.</div>`; return; }
+  el.innerHTML = "";
+  data.forEach(d => {
+    const c = h(`<div class="card"><div class="b"><div><span class="pill ${d.status}">${d.status}</span></div>
+      <div style="white-space:pre-wrap">${esc(d.story)}</div><span class="muted">— ${esc(d.name || "Anonymous")}</span><span class="hint">${fmtDate(d.created_at)}</span></div>
+      <div class="acts">
+        ${d.status !== "approved" ? `<button class="sm ok" data-a="approved">Approve</button>` : `<button class="sm" data-a="pending">Un-approve</button>`}
+        ${d.status !== "rejected" ? `<button class="sm" data-a="rejected">Reject</button>` : ""}
+        <button class="sm bad" data-a="delete">Delete</button></div></div>`);
+    $(".acts", c).onclick = async e => {
+      const a = e.target.dataset.a; if (!a) return;
+      try {
+        if (a === "delete") { if (!confirm("Permanently delete this story?")) return; await delRow("kindness_stories", d.id); }
+        else await setStatus("kindness_stories", d.id, a);
+        toast("Updated."); loadStories(); refreshBadges();
+      } catch (err) { toast(err.message, "err"); }
+    };
+    el.appendChild(c);
+  });
+}
+
+let orderData = [];
+const ORDER_FIELDS = [["created_at","Submitted"],["status","Status"],["name","Name"],["email","Email"],["phone","Phone"],["tier","Package"],["subject","Song is about"],["occasion","Occasion"],["details","The story / details"],["mood","Mood"],["genre","Genre"],["instruments","Instruments"],["vocals","Vocals"],["references_text","References"],["needed_by","Needed by"],["file_path","Attachment"],["notes","My notes"]];
+async function loadOrders() {
+  const tb = $("#orderRows");
+  if (!sb || !session) { tb.innerHTML = `<tr><td colspan="7" class="empty">Sign in to Supabase (Settings tab) to see orders.</td></tr>`; return; }
+  tb.innerHTML = `<tr><td colspan="7" class="empty">Loading…</td></tr>`;
+  const f = $("#orderFilter").value;
+  let q = sb.from("song_orders").select("*").order("created_at", { ascending: false }).limit(1000);
+  if (f === "open") q = q.in("status", ["new", "in_progress"]); else if (f !== "all") q = q.eq("status", f);
+  const { data, error } = await q;
+  if (error) { tb.innerHTML = `<tr><td colspan="7" class="empty">${esc(error.message)}</td></tr>`; return; }
+  orderData = data;
+  $("#orderCount").textContent = `${data.length} order${data.length === 1 ? "" : "s"}`;
+  if (!data.length) { tb.innerHTML = `<tr><td colspan="7" class="empty">No orders here.</td></tr>`; return; }
+  tb.innerHTML = data.map((o, i) => `<tr class="click" data-i="${i}"><td>${fmtDate(o.created_at)}</td><td><b>${esc(o.name)}</b><br><span class="hint">${esc(o.email)}</span></td>
+    <td>${esc(o.subject)}</td><td>${esc(o.occasion || "")}</td><td>${esc(o.tier || "")}</td><td>${esc(o.needed_by || "")}</td><td><span class="pill ${o.status}">${esc(String(o.status).replace("_", " "))}</span></td></tr>`).join("");
+}
+$("#orderRows").onclick = e => { const tr = e.target.closest("tr[data-i]"); if (tr) openOrder(orderData[+tr.dataset.i]); };
+
+async function openOrder(o) {
+  let fileLink = "";
+  if (o.file_path) { const m = await signedMap([o.file_path], 3600); fileLink = m[o.file_path] ? `<a href="${esc(m[o.file_path])}" target="_blank" rel="noopener">Open attachment ↗</a>` : "(couldn't load)"; }
+  $("#dlgTitle").textContent = `Order: ${o.subject || o.name}`;
+  $("#dlgBody").innerHTML = `
+    <dl>${ORDER_FIELDS.filter(([k]) => !["notes", "status"].includes(k)).map(([k, l]) => `<dt>${l}</dt><dd>${k === "file_path" ? (fileLink || "—") : k === "created_at" ? fmtDate(o[k]) : k === "email" && o.email ? `<a href="mailto:${esc(o.email)}">${esc(o.email)}</a>` : esc(o[k] || "—")}</dd>`).join("")}</dl>
+    <label class="f">Status<select id="oStatus">${["new", "in_progress", "delivered", "cancelled"].map(s => `<option value="${s}" ${o.status === s ? "selected" : ""}>${s.replace("_", " ")}</option>`).join("")}</select></label>
+    <label class="f">Private notes (only you see these)<textarea id="oNotes">${esc(o.notes || "")}</textarea></label>
+    <div class="row"><button class="primary" id="oSave">Save</button><span class="sp" style="flex:1"></span><button class="bad" id="oDel">Delete order</button></div>`;
+  $("#oSave").onclick = async () => {
+    const { error } = await sb.from("song_orders").update({ status: $("#oStatus").value, notes: $("#oNotes").value }).eq("id", o.id);
+    if (error) return toast(error.message, "err");
+    toast("Order saved."); $("#dlg").close(); loadOrders(); refreshBadges();
+  };
+  $("#oDel").onclick = async () => {
+    if (!confirm("Permanently delete this order and its attachment? This can't be undone.")) return;
+    try { await delRow("song_orders", o.id, o.file_path); toast("Order deleted."); $("#dlg").close(); loadOrders(); refreshBadges(); } catch (e) { toast(e.message, "err"); }
+  };
+  $("#dlg").showModal();
+}
+
+let ideaData = [];
+async function loadIdeas() {
+  const el = $("#ideaList"); if (needSb(el)) return;
+  el.innerHTML = `<div class="empty">Loading…</div>`;
+  const f = $("#ideaFilter").value;
+  let q = sb.from("song_ideas").select("*").order("created_at", { ascending: $("#ideaSort").value === "asc" }).limit(1000);
+  if (f === "starred") q = q.eq("starred", true);
+  if (f === "new") q = q.eq("status", "new");
+  const { data, error } = await q;
+  if (error) { el.innerHTML = `<div class="empty">${esc(error.message)}</div>`; return; }
+  ideaData = data;
+  $("#ideaCount").textContent = `${data.length} idea${data.length === 1 ? "" : "s"}`;
+  if (!data.length) { el.innerHTML = `<div class="empty">No ideas here yet.</div>`; return; }
+  el.innerHTML = "";
+  data.forEach(d => {
+    const c = h(`<div class="card"><div class="b">
+      <div class="row"><button class="stars" data-a="star" title="Star">${d.starred ? "★" : "☆"}</button><b style="flex:1">${esc(d.title)}</b>${d.status === "new" ? `<span class="pill new">new</span>` : ""}</div>
+      <div style="white-space:pre-wrap">${esc(d.about)}</div>
+      ${d.genre ? `<div><span class="muted">Vibe:</span> ${esc(d.genre)}</div>` : ""}
+      ${d.lyrics ? `<div style="white-space:pre-wrap;border-left:3px solid var(--primary);padding-left:10px;font-style:italic">${esc(d.lyrics)}</div>` : ""}
+      <span class="hint">${esc(d.name || "Anonymous")} · ${fmtDate(d.created_at)}</span></div>
+      <div class="acts">${d.status === "new" ? `<button class="sm" data-a="read">Mark read</button>` : `<button class="sm" data-a="unread">Mark unread</button>`}<button class="sm bad" data-a="delete">Delete</button></div></div>`);
+    c.onclick = async e => {
+      const a = e.target.dataset.a; if (!a) return;
+      try {
+        if (a === "star") { const { error } = await sb.from("song_ideas").update({ starred: !d.starred }).eq("id", d.id); if (error) throw error; }
+        if (a === "read" || a === "unread") await setStatus("song_ideas", d.id, a === "read" ? "reviewed" : "new");
+        if (a === "delete") { if (!confirm("Delete this idea?")) return; await delRow("song_ideas", d.id); }
+        loadIdeas(); refreshBadges();
+      } catch (err) { toast(err.message, "err"); }
+    };
+    el.appendChild(c);
+  });
+}
+
+function downloadCsv(name, rows, cols) {
+  const q = v => { const s = String(v ?? ""); return /[",\n\r]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  const csv = [cols.map(c => q(c[1])).join(","), ...rows.map(r => cols.map(c => q(r[c[0]])).join(","))].join("\r\n");
+  const a = document.createElement("a"); a.href = URL.createObjectURL(new Blob(["\ufeff" + csv], { type: "text/csv" }));
+  a.download = name; a.click(); setTimeout(() => URL.revokeObjectURL(a.href), 2000);
+}
+$("#orderCsv").onclick = () => orderData.length ? downloadCsv(`song-orders-${new Date().toISOString().slice(0, 10)}.csv`, orderData, ORDER_FIELDS) : toast("No orders to export.", "err");
+$("#ideaCsv").onclick = () => ideaData.length ? downloadCsv(`song-ideas-${new Date().toISOString().slice(0, 10)}.csv`, ideaData,
+  [["created_at","Submitted"],["name","Name"],["title","Title"],["about","About"],["genre","Genre / vibe"],["lyrics","Lyrics"],["starred","Starred"],["status","Status"]]) : toast("No ideas to export.", "err");
+
+$("#photoFilter").onchange = loadPhotos; $("#photoRefresh").onclick = loadPhotos;
+$("#storyFilter").onchange = loadStories; $("#storyRefresh").onclick = loadStories;
+$("#orderFilter").onchange = loadOrders; $("#orderRefresh").onclick = loadOrders;
+$("#ideaFilter").onchange = loadIdeas; $("#ideaSort").onchange = loadIdeas; $("#ideaRefresh").onclick = loadIdeas;
+$("#dlgClose").onclick = () => $("#dlg").close();
+
+/* ================= Settings ================= */
+function renderSbSettings() {
+  const el = $("#sbSettings");
+  if (!sb) { el.innerHTML = `<p class="hint">Not configured. Paste your Supabase URL and anon key into the CONFIG block at the top of <b>admin.html</b> and <b>index.html</b>.</p>`; return; }
+  if (session) {
+    el.innerHTML = `<p>Signed in as <b>${esc(session.user.email)}</b></p><div class="row"><button id="sbTest">Test Connection</button><button class="bad" id="sbOut">Sign Out</button></div><div class="hint" id="sbMsg"></div>`;
+    $("#sbOut").onclick = async () => { await sb.auth.signOut(); session = null; boot(); };
+    $("#sbTest").onclick = async () => {
+      const { error } = await sb.from("song_orders").select("id", { head: true, count: "exact" });
+      $("#sbMsg").innerHTML = error ? `<span style="color:var(--bad)">✗ ${esc(error.message)}</span>` : `<span style="color:var(--ok)">✓ Connected with admin access.</span>`;
+    };
+  } else {
+    el.innerHTML = `<form id="sbIn" style="display:grid;gap:10px"><label class="f">Email<input type="email" name="email" required></label><label class="f">Password<input type="password" name="password" required></label><button class="primary">Sign In</button><div class="hint" id="sbMsg"></div></form>`;
+    $("#sbIn").onsubmit = e => signIn(e, $("#sbMsg"));
+  }
+}
+async function signIn(e, msgEl) {
+  e.preventDefault();
+  const fd = new FormData(e.target); msgEl.textContent = "Signing in…";
+  const { data, error } = await sb.auth.signInWithPassword({ email: fd.get("email"), password: fd.get("password") });
+  if (error) { msgEl.innerHTML = `<span style="color:var(--bad)">${esc(error.message)}</span>`; return; }
+  session = data.session; boot();
+}
+
+/* ================= Tabs & boot ================= */
+const loaders = { photos: loadPhotos, stories: loadStories, orders: loadOrders, ideas: loadIdeas, settings: () => { ghForm($("#ghSettingsForm"), () => { if (!dirty) loadDraft(); }); renderSbSettings(); } };
+function showTab(t) {
+  $$("#tabs button").forEach(b => b.classList.toggle("on", b.dataset.tab === t));
+  $$("section[data-pane]").forEach(s => s.hidden = s.dataset.pane !== t);
+  loaders[t] && loaders[t]();
+}
+$("#tabs").onclick = e => { const b = e.target.closest("button[data-tab]"); if (b) showTab(b.dataset.tab); };
+document.addEventListener("click", e => { const g = e.target.closest("[data-goto]"); if (g) { e.preventDefault(); showTab(g.dataset.goto); } });
+
+let booted = false;
+function boot() {
+  const unlocked = !!session || ghReady();
+  $("#lockView").hidden = unlocked; $("#appView").hidden = !unlocked;
+  if (!unlocked) {
+    $("#sbLoginBox").hidden = !sb; $("#sbMissing").hidden = !!sb;
+    if (sb) $("#loginForm").onsubmit = e => signIn(e, $("#loginMsg"));
+    ghForm($("#ghLockForm"), () => boot());
+    booted = false; return;
+  }
+  if (!booted) { booted = true; loadDraft(); showTab("content"); }
+  else { const on = $("#tabs button.on")?.dataset.tab; if (on) showTab(on); }
+  refreshBadges();
+}
+
+(async () => {
+  if (sb) {
+    const { data } = await sb.auth.getSession(); session = data.session;
+    sb.auth.onAuthStateChange((_e, s) => { session = s; });
+  }
+  boot();
+})();
+})();
+</script>
+</body>
+</html>
