@@ -205,22 +205,22 @@
     "storeUrl": "https://printify.com/app/store/products/1",
     "items": [
       {
-        "name": "Nest Hoodie",
-        "price": "$45",
+        "name": "It's Ok Not to be OK Hoodie",
+        "price": "$52.13 - $59.25",
         "image": "",
-        "url": "https://yourstore.printify.me"
+        "url": "https://printify.com/app/product-details/68ddc176db93826a7a0049b2?fromProductsPage=1"
       },
       {
-        "name": "DJ Novocane Tee",
-        "price": "$25",
+        "name": "DJ Novocane Its Ok not to be Ok Car Magnet",
+        "price": "$13.43",
         "image": "",
-        "url": "https://yourstore.printify.me"
+        "url": "https://printify.com/app/product-details/68ffa3f8a5ff63fbcf04294c?fromProductsPage=1"
       },
       {
-        "name": "Kindness Matters Mug",
-        "price": "$18",
+        "name": "Dj Novocane Its Ok not to be OK Mug",
+        "price": "$12.48 - $16.28",
         "image": "",
-        "url": "https://yourstore.printify.me"
+        "url": "https://printify.com/app/product-details/68ffa01c780d6f284308c060?fromProductsPage=1"
       }
     ]
   },
